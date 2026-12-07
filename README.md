@@ -1,4 +1,4 @@
-# Heatwaves in Paris (1950–2024)
+# French air traffic after Covid: winners and losers (1990–2025)
 
 ## Authors
 
@@ -7,34 +7,33 @@
 
 ## Prerequisites
 
-- An Onyxia account with a **vscode-pyspark** service (it includes `aws`, `duckdb`, `uv`, Spark and `kubectl`)
+- An Onyxia account with a **vscode-pyspark** service (it includes `aws`, Python and Spark)
 - The S3 `default` profile set up by Onyxia (check it with `aws configure list --profile 'default'`)
-- `uv` to install the Python dependencies (`uv sync`)
 
 ## Dataset
 
-- **Name:** Données climatologiques de base – quotidiennes (Météo-France)
-- **Dataset page:** https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes
-- **Selected file:** `QUOT_departement_75_periode_1950-2024_RR-T-Vent.csv.gz`
-- **Direct download URL :** https://meteofrance.s3.sbg.io.cloud.ovh.net/data/synchro_ftp/BASE/QUOT/Q_75_previous-1950-2024_RR-T-Vent.csv.gz
+- **Name:** Trafic aérien commercial mensuel français – series ASP_APT (traffic per airport), DGAC
+- **Dataset page:** https://www.data.gouv.fr/datasets/trafic-aerien-commercial-mensuel-francais-par-paire-daeroports-par-sens-depuis-1990
+- **Selected file:** `ASP_APT_1990_2025.zip`
+- **Direct download URL:** https://static.data.gouv.fr/resources/trafic-aerien-commercial-mensuel-francais-par-paire-daeroports-par-sens-depuis-1990/20260731-122942/asp-apt-1990-2025.zip
 - **License:** Licence Ouverte / Open Licence version 2.0
-- **Download date:** 06/12/2026
-- **Size:** 3.8 Mo
+- **Download date:** 07/12/2026
+- **Size:** 2.46 Mo uncompressed, 839.6 Ko as a zip
 
 ## Problem statement
- 
-Has the number of very hot days in Paris increased since 1950? For each station and each year, we count the days with TX ≥ 30 °C, the nights with TN ≥ 20 °C, and the episodes of at least 3 hot days in a row. We then compare the periods 1961–1990 and 1995–2024.
- 
+
+Has French air traffic recovered from Covid, and which airports won or lost? We compare monthly passenger traffic of every French airport between 2019 and 2025, within the long-term trend since 1990. We check our results against the official DGAC statistical bulletin.
+
 ## S3 paths
- 
+
 Bucket: `s3://$LAB_BUCKET_NAME/` (same as the Onyxia namespace `$KUBERNETES_NAMESPACE`)
- 
+
 | Layer | Prefix | Content |
 |---|---|---|
-| Bronze | `bronze/meteo/` | Raw Météo-France file, unchanged |
- 
+| Bronze | `bronze/dgac/` | Raw DGAC files `ASP_APT_1990.csv` to `ASP_APT_2025.csv`, unchanged |
+
 Processed data: to be completed.
- 
+
 ## How to reproduce
 
 ### 1. Configure S3 access
@@ -67,19 +66,33 @@ git clone https://github.com/Lna21/bigdata_project.git
 cd bigdata_project
 ```
 
-### 3. Upload the raw dataset to S3
+### 3. Download and unzip the raw data
 
-Download the selected dataset and place it in a local `data/` folder.
+Download `asp-apt-1990-2025.zip` from the direct download URL above, put it in a local `data/` folder (this folder is ignored by Git), then unzip it:
 
 ```bash
-aws s3 --profile 'default' cp \
-data/Q_75_previous-1950-2024_RR-T-Vent.csv.gz \
-"s3://$LAB_BUCKET_NAME/bronze/meteo/"
+unzip data/asp-apt-1990-2025.zip -d data/apt
+ls data/apt
+```
+
+### 4. Upload the raw data to S3
+
+The 36 CSV files are uploaded unchanged (2.58 MB):
+
+```bash
+aws s3 --profile 'default' cp data/apt/ \
+"s3://$LAB_BUCKET_NAME/bronze/dgac/" --recursive
 ```
 
 Verify the upload:
 
 ```bash
 aws s3 --profile 'default' ls \
-"s3://$LAB_BUCKET_NAME/bronze/meteo/"
+"s3://$LAB_BUCKET_NAME/bronze/dgac/"
+```
+
+### 5. Explore the raw data
+
+```bash
+python src/exploration/inspect_apt.py
 ```
