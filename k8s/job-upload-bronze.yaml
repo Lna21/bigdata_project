@@ -1,0 +1,63 @@
+# Bronze ingestion: Job copying the 36 raw DGAC files to s3://<bucket>/bronze/dgac/ (labs 02 - 03)
+# - Files: 4 ConfigMaps, one per decade (a ConfigMap is limited to 1 MiB)
+# - S3 access: s3-config ConfigMap and s3-credentials Secret, as in lab 03
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: upload-bronze-dgac
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: upload
+          image: amazon/aws-cli:latest
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              # The glob skips the hidden "..data" folders that Kubernetes creates in ConfigMap volumes
+              for file in /data/*/ASP_APT_*.csv; do
+                aws s3 cp "$file" "s3://$LAB_BUCKET_NAME/bronze/dgac/"
+              done
+              aws s3 ls "s3://$LAB_BUCKET_NAME/bronze/dgac/"
+          envFrom:
+            - configMapRef:
+                name: s3-config
+            - secretRef:
+                name: s3-credentials
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: apt-1990s
+              mountPath: /data/1990s
+              readOnly: true
+            - name: apt-2000s
+              mountPath: /data/2000s
+              readOnly: true
+            - name: apt-2010s
+              mountPath: /data/2010s
+              readOnly: true
+            - name: apt-2020s
+              mountPath: /data/2020s
+              readOnly: true
+      volumes:
+        - name: apt-1990s
+          configMap:
+            name: dgac-apt-1990s
+        - name: apt-2000s
+          configMap:
+            name: dgac-apt-2000s
+        - name: apt-2010s
+          configMap:
+            name: dgac-apt-2010s
+        - name: apt-2020s
+          configMap:
+            name: dgac-apt-2020s
