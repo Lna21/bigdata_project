@@ -30,7 +30,8 @@ rm s3.env
 
 # 3. Run the Job and print its logs (execution trace for the evidence folder)
 kubectl apply -f k8s/job-upload-bronze.yaml
-kubectl wait --for=condition=complete job/upload-bronze-dgac --timeout=300s
+kubectl wait --for=condition=complete job/upload-bronze-dgac --timeout=120s
+kubectl get job upload-bronze-dgac
 kubectl logs job/upload-bronze-dgac
 
 # 4. Check the result from the terminal
