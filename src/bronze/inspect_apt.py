@@ -1,6 +1,7 @@
-"""First look at the DGAC airport traffic files (series ASP_APT, 1990-2025).
-
-Input: data/apt/ASP_APT_*.csv (36 yearly files, one row per airport and per month)
+"""
+Bronze exploration with Spark (lab 07): first look at the 36 raw DGAC files (ASP_APT, 1990-2025).
+Schema, number of rows, rows and airports per year, airports that opened or closed.
+Run from the root of the project: python src/bronze/inspect_apt.py
 """
 
 from pyspark.sql import SparkSession
