@@ -7,7 +7,7 @@
 
 ## Prerequisites
 
-- An Onyxia account with a **vscode-pyspark** service (it includes `aws`, `kubectl`, `uv`, Python and Spark)
+- An Onyxia account with a **vscode-pyspark** service (it includes `aws`, `kubectl`, `uv`, `duckdb`, Python and Spark)
 - The S3 `default` profile set up by Onyxia (check it with `aws configure list --profile 'default'`)
 - Kubernetes rights to create Jobs, ConfigMaps and Secrets (check it with `kubectl auth can-i create jobs`)
 
@@ -103,13 +103,48 @@ aws s3 --profile 'default' ls \
 
 ### 5. Explore the raw data
 
+Spark (lab 07):
+
 ```bash
-python src/exploration/inspect_apt.py
+python src/bronze/inspect_apt.py
+```
+
+DuckDB (lab 04): create the `init.sql` file with the bucket name (ignored by Git), then run the quality checks:
+
+```bash
+cat > init.sql <<SQL
+SET VARIABLE bucket = 's3://$LAB_BUCKET_NAME';
+SET TimeZone = 'UTC';
+SQL
+duckdb -init init.sql -c ".read src/bronze/explore_bronze.sql"
+```
+
+### 6. Silver layer (dbt + DuckDB)
+
+```bash
+cd src/dgac_dbt
+uv run dbt debug
+uv run dbt run --select silver
+cd ../..
 ```
 
 ### Restart
 
-Every step overwrites its own outputs and can be run again. If the bronze script stops before the end, delete the Kubernetes objects before running it again:
+Every step overwrites its own outputs and can be run again.
+
+If DuckDB or dbt fails with `InvalidAccessKeyId`, regenerate the DuckDB secret (lab 04), after running the S3 Profile Details script:
+
+```bash
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+export AWS_PROFILE='default'
+duckdb -c "
+  DROP PERSISTENT SECRET IF EXISTS s3_onyxia_connection;
+  CREATE PERSISTENT SECRET s3_onyxia_connection (
+    TYPE s3, PROVIDER credential_chain,
+    ENDPOINT 's3.seaweedfs.adm.adaltas.cloud', REGION 'us-east-1', URL_STYLE 'path');"
+```
+
+If the bronze script stops before the end, delete the Kubernetes objects before running it again:
 
 ```bash
 kubectl delete -f k8s/job-upload-bronze.yaml --ignore-not-found
