@@ -1,0 +1,19 @@
+# dbt project of the pipeline (lab 05): bronze source, then silver and gold models.
+name: dgac_dbt
+version: "1.0.0"
+profile: dgac_dbt
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+models:
+  dgac_dbt:
+    # Silver: a view on the bronze files, exported to Parquet afterwards (src/silver/export_silver.sql)
+    silver:
+      +materialized: view
+      +schema: silver

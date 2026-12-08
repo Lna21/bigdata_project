@@ -1,0 +1,12 @@
+# Connection profile (lab 05). No credential here: DuckDB reads S3 with the 
+# s3_onyxia_connection secret created by Onyxia (lab 04).
+
+dgac_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: dgac.duckdb
+      threads: 4
+      settings:
+        TimeZone: UTC
