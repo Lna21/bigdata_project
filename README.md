@@ -128,6 +128,12 @@ uv run dbt run --select silver
 cd ../..
 ```
 
+### 7. Export to S3
+
+```bash 
+duckdb -readonly src/dgac_dbt/dgac.duckdb -init init.sql -c ".read src/silver/export_silver.sql"
+```
+
 ### Restart
 
 Every step overwrites its own outputs and can be run again.
