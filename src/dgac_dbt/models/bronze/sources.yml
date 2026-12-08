@@ -1,0 +1,14 @@
+# Bronze layer: the 36 raw DGAC files uploaded by the Kubernetes Job (src/bronze/upload_bronze_job.sh).
+# dbt does not modify them, it only declares them as a source (lab 05).
+sources:
+  - name: bronze
+    description: Raw monthly traffic of French airports (DGAC, series ASP_APT), 1990-2025.
+    tables:
+      - name: apt
+        description: One row per airport and per month. Every column is read as text.
+        config:
+          meta:
+            # Semicolon separator and decimal comma: the files are read as text and typed in silver
+            external_location: >-
+              read_csv('s3://{{ env_var('LAB_BUCKET_NAME') }}/bronze/dgac/ASP_APT_*.csv',
+              delim = ';', header = true, all_varchar = true)
