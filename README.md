@@ -32,8 +32,10 @@ Bucket: `s3://$LAB_BUCKET_NAME/` (same as the Onyxia namespace `$KUBERNETES_NAME
 | Layer | Prefix | Content |
 |---|---|---|
 | Bronze | `bronze/dgac/` | Raw DGAC files `ASP_APT_1990.csv` to `ASP_APT_2025.csv`, unchanged |
-
-Processed data: to be completed.
+| Silver | `silver/dgac/airport_traffic.parquet` | One row per airport and month, typed and cleaned (dbt + DuckDB) |
+| Gold | `gold/dgac/airport_yearly.parquet` | Traffic and rank of each airport per year |
+| Gold | `gold/dgac/national_monthly.parquet` | Passengers of all French airports per month, recovery rate compared with 2019 |
+| Gold | `gold/dgac/airport_recovery.parquet` | 2025 traffic of each airport compared with 2019 (answer to the research question) |
 
 ## How to reproduce
 
@@ -119,26 +121,26 @@ SQL
 duckdb -init init.sql -c ".read src/bronze/explore_bronze.sql"
 ```
 
-### 6. Silver layer (dbt + DuckDB)
+### 6. Silver and gold layers (dbt + DuckDB)
 
 ```bash
 cd src/dgac_dbt
 uv run dbt debug
-uv run dbt run --select silver
+uv run dbt build
 cd ../..
 ```
 
-### 7. Export to S3
+### 7. Export to S3 (Parquet)
 
-```bash 
+```bash
 duckdb -readonly src/dgac_dbt/dgac.duckdb -init init.sql -c ".read src/silver/export_silver.sql"
+duckdb -readonly src/dgac_dbt/dgac.duckdb -init init.sql -c ".read src/gold/export_gold.sql"
 ```
 
 Verify the export:
 
 ```bash
-aws s3 --profile 'default' ls \
-"s3://$LAB_BUCKET_NAME/silver/dgac/"
+aws s3 --profile 'default' ls "s3://$LAB_BUCKET_NAME/" --recursive | grep -E "silver|gold"
 ```
 
 ### Restart
