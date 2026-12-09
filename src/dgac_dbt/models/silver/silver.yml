@@ -1,0 +1,37 @@
+# Documentation and generic tests of the silver layer (lab 05, "Data tests").
+models:
+  - name: stg_airport_traffic
+    description: One row per airport and per month, typed, cleaned and deduplicated.
+    columns:
+      - name: month_start
+        description: First day of the month of the traffic.
+        data_tests:
+          - not_null
+      - name: year
+        data_tests:
+          - not_null
+      - name: month
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+                quote: false
+      - name: airport_code
+        description: ICAO code of the airport, e.g. LFPG for Paris-Charles de Gaulle.
+        data_tests:
+          - not_null
+      - name: airport_name
+        data_tests:
+          - not_null
+      - name: zone
+        description: MT for mainland France (Métropole), OM for overseas (Outre-mer).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["MT", "OM"]
+      - name: passengers_total
+        description: Departing + arriving + transit passengers, as in the DGAC bulletin.
+        data_tests:
+          - not_null
+      - name: freight_is_valid
+        description: False when the raw freight value was negative and replaced with NULL.
