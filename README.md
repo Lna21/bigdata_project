@@ -149,6 +149,12 @@ aws s3 --profile 'default' ls "s3://$LAB_BUCKET_NAME/" --recursive | grep -E "si
 duckdb -init init.sql -c ".read src/gold/verify_results.sql"
 ```
 
+### 9. Measurements
+
+```bash
+src/silver/benchmark.sh
+```
+
 ### Restart
 
 Every step overwrites its own outputs and can be run again.
