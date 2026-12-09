@@ -7,7 +7,7 @@
 
 ## Prerequisites
 
-- An Onyxia account with a **vscode-pyspark** service (it includes `aws`, `kubectl`, `uv`, `duckdb` and Python)
+- An Onyxia account with a **vscode-pyspark** service (it includes `aws`, `kubectl`, `uv`, `duckdb`, Python and PySpark)
 - The S3 `default` profile set up by Onyxia (check it with `aws configure list --profile 'default'`)
 - Kubernetes rights to create Jobs, ConfigMaps and Secrets (check it with `kubectl auth can-i create jobs`)
 
@@ -166,8 +166,8 @@ kubectl delete secret s3-credentials --ignore-not-found
 To rebuild the project outputs from scratch:
 
 ```bash
-aws s3 --profile 'default' rm "s3://$LAB_BUCKET_NAME/silver/" --recursive
-aws s3 --profile 'default' rm "s3://$LAB_BUCKET_NAME/gold/" --recursive
+aws s3 --profile 'default' rm "s3://$LAB_BUCKET_NAME/silver/dgac/" --recursive
+aws s3 --profile 'default' rm "s3://$LAB_BUCKET_NAME/gold/dgac/" --recursive
 rm -f src/dgac_dbt/dgac.duckdb
 ```
 

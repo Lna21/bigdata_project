@@ -1,4 +1,4 @@
--- Independent verification of the results (README, step 9).
+-- Independent verification of the results (README, step 8).
 -- 1. The passengers are recounted directly from the raw bronze files, without dbt.
 -- 2. Both values are compared with the official DGAC statistical bulletin 2025
 --    ("Bulletin statistique - Trafic aérien commercial - Année 2025", édition mai 2026,
