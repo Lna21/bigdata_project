@@ -134,6 +134,13 @@ cd ../..
 duckdb -readonly src/dgac_dbt/dgac.duckdb -init init.sql -c ".read src/silver/export_silver.sql"
 ```
 
+Verify the export:
+
+```bash
+aws s3 --profile 'default' ls \
+"s3://$LAB_BUCKET_NAME/silver/dgac/"
+```
+
 ### Restart
 
 Every step overwrites its own outputs and can be run again.
