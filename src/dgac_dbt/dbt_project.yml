@@ -17,3 +17,7 @@ models:
     silver:
       +materialized: view
       +schema: silver
+    # Gold: tables, read by the export, the verification and the report
+    gold:
+      +materialized: table
+      +schema: gold
