@@ -1,0 +1,35 @@
+# Documentation and generic tests of the gold layer (lab 05).
+models:
+  - name: airport_yearly
+    description: Traffic of each airport per year, with its national rank.
+    columns:
+      - name: year
+        data_tests:
+          - not_null
+      - name: airport_code
+        data_tests:
+          - not_null
+      - name: passengers_total
+        data_tests:
+          - not_null
+
+  - name: national_monthly
+    description: Passengers of all French airports per month since 1990, with the recovery rate compared with 2019.
+    columns:
+      - name: month_start
+        data_tests:
+          - unique
+          - not_null
+
+  - name: airport_recovery
+    description: 2025 traffic of each airport compared with 2019, the answer to the research question.
+    columns:
+      - name: airport_code
+        data_tests:
+          - unique
+          - not_null
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["winner", "loser", "opened after 2019", "no traffic in 2025"]
