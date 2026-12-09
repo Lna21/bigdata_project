@@ -1,5 +1,4 @@
 # uv project (lab 03): DuckDB and dbt dependencies of the pipeline.
-# PySpark is not listed: it is already installed in the vscode-pyspark service.
 # duckdb is pinned to 1.5.x, the version of the DuckDB CLI of the Onyxia image (lab 04):
 # the CLI cannot open a database file written by a newer version.
 [project]
