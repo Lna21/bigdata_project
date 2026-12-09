@@ -7,7 +7,7 @@
 
 ## Prerequisites
 
-- An Onyxia account with a **vscode-pyspark** service (it includes `aws`, `kubectl`, `uv`, `duckdb`, Python and Spark)
+- An Onyxia account with a **vscode-pyspark** service (it includes `aws`, `kubectl`, `uv`, `duckdb` and Python)
 - The S3 `default` profile set up by Onyxia (check it with `aws configure list --profile 'default'`)
 - Kubernetes rights to create Jobs, ConfigMaps and Secrets (check it with `kubectl auth can-i create jobs`)
 
@@ -81,7 +81,7 @@ ls data/apt
 
 ### 4. Upload the raw data to S3 (Kubernetes Job)
 
-A Kubernetes Job uploads the 36 CSV files unchanged (2.58 MB) to the bronze layer, in about 90 s:
+A Kubernetes Job uploads the 36 CSV files unchanged (2.46 MB) to the bronze layer, in about 90 s:
 
 ```bash
 bash src/bronze/upload_bronze_job.sh
@@ -153,17 +153,7 @@ duckdb -init init.sql -c ".read src/gold/verify_results.sql"
 
 Every step overwrites its own outputs and can be run again.
 
-If DuckDB or dbt fails with `InvalidAccessKeyId`, regenerate the DuckDB secret (lab 04), after running the S3 Profile Details script:
-
-```bash
-unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
-export AWS_PROFILE='default'
-duckdb -c "
-  DROP PERSISTENT SECRET IF EXISTS s3_onyxia_connection;
-  CREATE PERSISTENT SECRET s3_onyxia_connection (
-    TYPE s3, PROVIDER credential_chain,
-    ENDPOINT 's3.seaweedfs.adm.adaltas.cloud', REGION 'us-east-1', URL_STYLE 'path');"
-```
+If DuckDB or dbt fails with `InvalidAccessKeyId`, rerun the S3 Profile Details script. If the problem persists, restart the Onyxia service and repeat the setup steps from the beginning.
 
 If the bronze script stops before the end, delete the Kubernetes objects before running it again:
 
@@ -171,4 +161,27 @@ If the bronze script stops before the end, delete the Kubernetes objects before 
 kubectl delete -f k8s/job-upload-bronze.yaml --ignore-not-found
 kubectl delete configmap dgac-apt-1990s dgac-apt-2000s dgac-apt-2010s dgac-apt-2020s s3-config --ignore-not-found
 kubectl delete secret s3-credentials --ignore-not-found
+```
+
+To rebuild the project outputs from scratch:
+
+```bash
+aws s3 --profile 'default' rm "s3://$LAB_BUCKET_NAME/silver/" --recursive
+aws s3 --profile 'default' rm "s3://$LAB_BUCKET_NAME/gold/" --recursive
+rm -f src/dgac_dbt/dgac.duckdb
+```
+
+## Repository structure
+
+```text
+bigdata_project
+├── README.md, pyproject.toml, uv.lock, .gitignore
+├── docs/        # project instructions
+├── evidence/    # numbered screenshots 01_..., 02_...
+├── k8s/         # Kubernetes Job for bronze ingestion
+└── src/
+    ├── bronze/    # bronze loading and exploration with Spark and DuckDB
+    ├── silver/    # dbt/DuckDB export to Silver Parquet
+    ├── gold/      # Gold Parquet export and DGAC bulletin verification
+    └── dgac_dbt/  # dbt project: bronze source, Silver and Gold models, tests
 ```
