@@ -143,6 +143,12 @@ Verify the export:
 aws s3 --profile 'default' ls "s3://$LAB_BUCKET_NAME/" --recursive | grep -E "silver/dgac|gold/dgac"
 ```
 
+### 8. Verification
+
+```bash
+duckdb -init init.sql -c ".read src/gold/verify_results.sql"
+```
+
 ### Restart
 
 Every step overwrites its own outputs and can be run again.
