@@ -140,7 +140,7 @@ duckdb -readonly src/dgac_dbt/dgac.duckdb -init init.sql -c ".read src/gold/expo
 Verify the export:
 
 ```bash
-aws s3 --profile 'default' ls "s3://$LAB_BUCKET_NAME/" --recursive | grep -E "silver|gold"
+aws s3 --profile 'default' ls "s3://$LAB_BUCKET_NAME/" --recursive | grep -E "silver/dgac|gold/dgac"
 ```
 
 ### Restart
