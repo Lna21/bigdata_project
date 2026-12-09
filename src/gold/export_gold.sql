@@ -1,4 +1,6 @@
 -- Gold export (labs 04 and 05): copies the 3 dbt gold tables to S3 as Parquet files
+-- Run from the root of the project, after dbt build (README, step 7):
+--   duckdb -readonly src/dgac_dbt/dgac.duckdb -init init.sql -c ".read src/gold/export_gold.sql"
 
 COPY (SELECT * FROM main_gold.airport_yearly ORDER BY year, passengers_rank)
 TO (getvariable('bucket') || '/gold/dgac/airport_yearly.parquet') (FORMAT parquet);

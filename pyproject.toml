@@ -1,6 +1,4 @@
 # uv project (lab 03): DuckDB and dbt dependencies of the pipeline.
-# duckdb is pinned to 1.5.x, the version of the DuckDB CLI of the Onyxia image (lab 04):
-# the CLI cannot open a database file written by a newer version.
 [project]
 name = "bigdata-project"
 version = "0.1.0"
@@ -13,5 +11,5 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "dbt-duckdb>=1.10.0",
-    "duckdb>=1.5,<1.6",
+    "duckdb>=2.0,<2.1",
 ]

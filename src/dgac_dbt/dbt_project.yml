@@ -5,7 +5,6 @@ profile: dgac_dbt
 
 model-paths: ["models"]
 test-paths: ["tests"]
-macro-paths: ["macros"]
 
 clean-targets:
   - target
