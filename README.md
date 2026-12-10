@@ -152,7 +152,7 @@ duckdb -init init.sql -c ".read src/gold/verify_results.sql"
 ### 9. Measurements
 
 ```bash
-src/silver/benchmark.sh
+bash src/silver/benchmark.sh
 ```
 
 ### Restart
